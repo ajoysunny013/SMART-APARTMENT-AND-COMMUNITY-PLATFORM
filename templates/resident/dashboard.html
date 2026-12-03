@@ -3,45 +3,50 @@
 {% block page_title %}Resident Dashboard{% endblock %}
 
 {% block content %}
-<!-- Apartment & Profile Card -->
-<div class="card mb-4 border-0 shadow-sm" style="background: linear-gradient(120deg, #eff6ff 0%, #f0fdfa 100%);">
-    <div class="card-body p-4">
-        <div class="row align-items-center g-3">
-            <div class="col-md-7">
-                <span class="badge bg-primary-subtle text-primary-emphasis mb-2">Resident Profile &amp; Apartment</span>
-                <h2 class="h4 fw-bold mb-1">{{ user.full_name }}</h2>
-                <div class="text-muted small">
-                    <i class="bi bi-envelope me-1"></i>{{ user.email }} &nbsp;&bull;&nbsp;
-                    <i class="bi bi-telephone me-1"></i>{{ user.phone }}
+<!-- Hero Apartment & Profile Banner -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-7">
+            <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-info mb-2">
+                <i class="bi bi-house-heart me-1"></i>Resident Profile &amp; Apartment
+            </span>
+            <h2 class="h4 fw-bold mb-1">{{ user.full_name.split('(')[0].strip() }}</h2>
+            <div class="small text-white-50 mb-3">
+                <i class="bi bi-envelope me-1"></i>{{ user.email }} &nbsp;&bull;&nbsp;
+                <i class="bi bi-telephone me-1"></i>{{ user.phone }}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('resident.complaints') }}" class="quick-pill-btn"><i class="bi bi-plus-circle"></i> Submit Complaint</a>
+                <a href="{{ url_for('resident.visitors') }}" class="quick-pill-btn"><i class="bi bi-person-plus"></i> Register Visitor</a>
+                <a href="{{ url_for('resident.bookings') }}" class="quick-pill-btn"><i class="bi bi-calendar2-plus"></i> Book Facility</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            {% if profile %}
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="rounded-3 p-2 bg-white bg-opacity-10 border border-white border-opacity-10">
+                        <div class="small text-white-50">Unit</div>
+                        <div class="fw-bold fs-5 text-white">{{ profile.unit_number }}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="rounded-3 p-2 bg-white bg-opacity-10 border border-white border-opacity-10">
+                        <div class="small text-white-50">Block</div>
+                        <div class="fw-bold fs-5 text-white">{{ profile.block }}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="rounded-3 p-2 bg-white bg-opacity-10 border border-white border-opacity-10">
+                        <div class="small text-white-50">Occupancy</div>
+                        <div class="fw-bold fs-5 text-white">{{ profile.occupancy_type }}</div>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-5">
-                {% if profile %}
-                <div class="row g-2 text-center">
-                    <div class="col-4">
-                        <div class="bg-white rounded-3 p-2 border">
-                            <div class="small text-muted">Unit</div>
-                            <div class="fw-bold text-primary">{{ profile.unit_number }}</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="bg-white rounded-3 p-2 border">
-                            <div class="small text-muted">Block</div>
-                            <div class="fw-bold">{{ profile.block }}</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="bg-white rounded-3 p-2 border">
-                            <div class="small text-muted">Occupancy</div>
-                            <div class="fw-bold">{{ profile.occupancy_type }}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="small text-muted mt-2 text-md-end">
-                    Floor {{ profile.floor }} &bull; {{ profile.family_members }} member(s) &bull; Move-in: {{ profile.move_in_date.strftime('%d %b %Y') }}
-                </div>
-                {% endif %}
+            <div class="small text-white-50 mt-2 text-lg-end">
+                Floor {{ profile.floor }} &bull; {{ profile.family_members }} member(s) &bull; Move-in: {{ profile.move_in_date.strftime('%d %b %Y') }}
             </div>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -54,8 +59,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Active Complaints</div>
-                        <div class="fs-2 fw-bold">{{ open_complaints_count }}</div>
-                        <div class="small text-primary">Submit / track &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ open_complaints_count }}">{{ open_complaints_count }}</div>
+                        <div class="small text-primary fw-medium">Submit / track <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-warning-subtle text-warning-emphasis">
                         <i class="bi bi-chat-square-text-fill"></i>
@@ -71,8 +76,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Pending Visitors</div>
-                        <div class="fs-2 fw-bold">{{ pending_visitors_count }}</div>
-                        <div class="small text-info-emphasis">Register visitor &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ pending_visitors_count }}">{{ pending_visitors_count }}</div>
+                        <div class="small text-info-emphasis fw-medium">Register visitor <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-info-subtle text-info-emphasis">
                         <i class="bi bi-person-plus-fill"></i>
@@ -88,8 +93,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Pending Dues</div>
-                        <div class="fs-2 fw-bold">{{ pending_maintenance_count }}</div>
-                        <div class="small text-danger">View charges &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ pending_maintenance_count }}">{{ pending_maintenance_count }}</div>
+                        <div class="small text-danger fw-medium">View charges <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-danger-subtle text-danger">
                         <i class="bi bi-cash-stack"></i>
@@ -105,8 +110,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Approved Bookings</div>
-                        <div class="fs-2 fw-bold">{{ approved_bookings_count }}</div>
-                        <div class="small text-success">Book facility &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ approved_bookings_count }}">{{ approved_bookings_count }}</div>
+                        <div class="small text-success fw-medium">Book facility <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-success-subtle text-success">
                         <i class="bi bi-calendar-check-fill"></i>
@@ -123,22 +128,22 @@
         <div class="card h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <h3 class="h6 fw-bold mb-0"><i class="bi bi-megaphone-fill me-2 text-primary"></i>Latest Announcements</h3>
-                <a href="{{ url_for('resident.announcements') }}" class="small text-decoration-none">View All</a>
+                <a href="{{ url_for('resident.announcements') }}" class="small text-decoration-none fw-semibold">View All &rarr;</a>
             </div>
             <div class="card-body">
                 {% if recent_announcements %}
                     <div class="d-flex flex-column gap-3">
                         {% for ann in recent_announcements %}
-                        <div class="border-bottom pb-2">
+                        <div class="p-3 rounded-3 bg-light border border-light-subtle">
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ ann.category }}</span>
                                 {% if ann.priority == 'Important' %}
                                     <span class="badge bg-danger-subtle text-danger-emphasis">Important</span>
                                 {% endif %}
+                                <span class="ms-auto text-muted" style="font-size: 0.72rem;">{{ ann.created_at.strftime('%d %b %Y') }}</span>
                             </div>
-                            <div class="fw-semibold small">{{ ann.title }}</div>
-                            <p class="small text-muted mb-1">{{ ann.content }}</p>
-                            <div class="text-muted" style="font-size: 0.72rem;">{{ ann.created_at.strftime('%d %b %Y') }}</div>
+                            <div class="fw-semibold small mb-1">{{ ann.title }}</div>
+                            <p class="small text-muted mb-0">{{ ann.content }}</p>
                         </div>
                         {% endfor %}
                     </div>
@@ -153,7 +158,7 @@
         <div class="card h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <h3 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-success"></i>My Recent Complaints &amp; Visitors</h3>
-                <a href="{{ url_for('resident.complaints') }}" class="small text-decoration-none">Manage Requests</a>
+                <a href="{{ url_for('resident.complaints') }}" class="small text-decoration-none fw-semibold">Manage Requests &rarr;</a>
             </div>
             <div class="card-body p-0">
                 {% if recent_complaints or recent_visitors %}
@@ -169,7 +174,7 @@
                         <tbody>
                             {% for c in recent_complaints %}
                             <tr>
-                                <td><span class="badge bg-light text-dark border">Complaint</span></td>
+                                <td><span class="badge bg-primary-subtle text-primary-emphasis">Complaint</span></td>
                                 <td class="small">
                                     <div class="fw-semibold">{{ c.title }}</div>
                                     {% if c.admin_response %}
@@ -181,7 +186,7 @@
                             {% endfor %}
                             {% for v in recent_visitors %}
                             <tr>
-                                <td><span class="badge bg-light text-dark border">Visitor</span></td>
+                                <td><span class="badge bg-info-subtle text-info-emphasis">Visitor</span></td>
                                 <td class="small">
                                     <div class="fw-semibold">{{ v.visitor_name }} ({{ v.visit_date.strftime('%d %b') }})</div>
                                     <div class="text-muted">{{ v.purpose }}</div>

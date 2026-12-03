@@ -6,7 +6,7 @@
     <title>{% block title %}Smart Apartment &amp; Community Platform{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
@@ -19,71 +19,83 @@
     <aside class="app-sidebar d-none d-lg-flex">
         <div class="brand-box">
             <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-buildings-fill fs-4 text-info"></i>
+                <div class="brand-logo-badge">
+                    <i class="bi bi-buildings-fill"></i>
+                </div>
                 <div>
-                    <div class="fw-bold text-white lh-sm">Smart Apartment</div>
-                    <small class="text-secondary">Community Platform</small>
+                    <div class="fw-bold text-white lh-sm brand-title">Smart Apartment</div>
+                    <small class="text-secondary" style="font-size: 0.74rem;">Community Platform</small>
                 </div>
             </div>
-            <div class="mt-2">
-                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-                    DEMO MODE &bull; Sample Data
+            <div class="mt-3">
+                <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1" style="font-size: 0.7rem;">
+                    <i class="bi bi-stars me-1"></i>DEMO MODE &bull; Sample Data
                 </span>
             </div>
         </div>
 
-        <nav class="nav flex-column py-3 flex-grow-1">
+        <nav class="nav flex-column py-2 flex-grow-1 overflow-auto">
             {% if current_user.is_admin %}
+                <div class="sidebar-section-label">Overview</div>
                 <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
-                    <i class="bi bi-speedometer2"></i> Dashboard
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
                 </a>
+
+                <div class="sidebar-section-label">Community Operations</div>
                 <a class="nav-link {% if request.endpoint == 'admin.residents' %}active{% endif %}" href="{{ url_for('admin.residents') }}">
-                    <i class="bi bi-people"></i> Residents
+                    <i class="bi bi-people-fill"></i> Residents
                 </a>
                 <a class="nav-link {% if request.endpoint == 'admin.complaints' %}active{% endif %}" href="{{ url_for('admin.complaints') }}">
-                    <i class="bi bi-exclamation-circle"></i> Complaints
+                    <i class="bi bi-exclamation-circle-fill"></i> Complaints
                 </a>
                 <a class="nav-link {% if request.endpoint == 'admin.visitors' %}active{% endif %}" href="{{ url_for('admin.visitors') }}">
-                    <i class="bi bi-person-badge"></i> Visitors
+                    <i class="bi bi-person-badge-fill"></i> Visitors
                 </a>
+
+                <div class="sidebar-section-label">Billing &amp; Amenities</div>
                 <a class="nav-link {% if request.endpoint == 'admin.maintenance' %}active{% endif %}" href="{{ url_for('admin.maintenance') }}">
-                    <i class="bi bi-receipt"></i> Maintenance
+                    <i class="bi bi-receipt-cutoff"></i> Maintenance
                 </a>
                 <a class="nav-link {% if request.endpoint == 'admin.announcements' %}active{% endif %}" href="{{ url_for('admin.announcements') }}">
-                    <i class="bi bi-megaphone"></i> Announcements
+                    <i class="bi bi-megaphone-fill"></i> Announcements
                 </a>
                 <a class="nav-link {% if request.endpoint == 'admin.bookings' %}active{% endif %}" href="{{ url_for('admin.bookings') }}">
-                    <i class="bi bi-calendar-check"></i> Facility Bookings
+                    <i class="bi bi-calendar-check-fill"></i> Facility Bookings
                 </a>
             {% else %}
+                <div class="sidebar-section-label">Overview</div>
                 <a class="nav-link {% if request.endpoint == 'resident.dashboard' %}active{% endif %}" href="{{ url_for('resident.dashboard') }}">
-                    <i class="bi bi-house-door"></i> My Dashboard
+                    <i class="bi bi-house-heart-fill"></i> My Dashboard
                 </a>
+
+                <div class="sidebar-section-label">Requests &amp; Gate</div>
                 <a class="nav-link {% if request.endpoint == 'resident.complaints' %}active{% endif %}" href="{{ url_for('resident.complaints') }}">
-                    <i class="bi bi-chat-square-text"></i> My Complaints
+                    <i class="bi bi-chat-square-text-fill"></i> My Complaints
                 </a>
                 <a class="nav-link {% if request.endpoint == 'resident.visitors' %}active{% endif %}" href="{{ url_for('resident.visitors') }}">
-                    <i class="bi bi-person-plus"></i> Register Visitor
+                    <i class="bi bi-person-plus-fill"></i> Register Visitor
                 </a>
+
+                <div class="sidebar-section-label">Community &amp; Dues</div>
                 <a class="nav-link {% if request.endpoint == 'resident.maintenance' %}active{% endif %}" href="{{ url_for('resident.maintenance') }}">
                     <i class="bi bi-cash-stack"></i> Maintenance Dues
                 </a>
                 <a class="nav-link {% if request.endpoint == 'resident.announcements' %}active{% endif %}" href="{{ url_for('resident.announcements') }}">
-                    <i class="bi bi-megaphone"></i> Announcements
+                    <i class="bi bi-megaphone-fill"></i> Announcements
                 </a>
                 <a class="nav-link {% if request.endpoint == 'resident.bookings' %}active{% endif %}" href="{{ url_for('resident.bookings') }}">
-                    <i class="bi bi-calendar2-plus"></i> Facility Bookings
+                    <i class="bi bi-calendar2-plus-fill"></i> Facility Bookings
                 </a>
             {% endif %}
         </nav>
 
         <div class="p-3 border-top border-secondary border-opacity-25">
-            <div class="small text-secondary mb-1">Database Engine</div>
+            <div class="small text-secondary mb-1" style="font-size: 0.72rem;">Active Database</div>
             <div class="small text-light text-truncate mb-3" title="{{ db_engine_label }}">
-                <i class="bi bi-database me-1 text-info"></i>{{ db_engine_label }}
+                <i class="bi bi-database-check me-1 text-info"></i>{{ db_engine_label }}
             </div>
             <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm w-100">
-                <i class="bi bi-box-arrow-right me-1"></i> Switch Role / Sign Out
+                <i class="bi bi-arrow-left-right me-1"></i> Switch Role / Sign Out
             </a>
         </div>
     </aside>
@@ -91,26 +103,26 @@
     <!-- Mobile Offcanvas Sidebar -->
     <div class="offcanvas offcanvas-start bg-dark text-white d-lg-none" tabindex="-1" id="mobileSidebar">
         <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
-            <h5 class="offcanvas-title"><i class="bi bi-buildings-fill me-2 text-info"></i>Smart Apartment</h5>
+            <h5 class="offcanvas-title brand-title"><i class="bi bi-buildings-fill me-2 text-info"></i>Smart Apartment</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column">
             <nav class="nav flex-column gap-1 flex-grow-1">
                 {% if current_user.is_admin %}
-                    <a class="nav-link text-light" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
-                    <a class="nav-link text-light" href="{{ url_for('admin.residents') }}"><i class="bi bi-people me-2"></i>Residents</a>
-                    <a class="nav-link text-light" href="{{ url_for('admin.complaints') }}"><i class="bi bi-exclamation-circle me-2"></i>Complaints</a>
-                    <a class="nav-link text-light" href="{{ url_for('admin.visitors') }}"><i class="bi bi-person-badge me-2"></i>Visitors</a>
-                    <a class="nav-link text-light" href="{{ url_for('admin.maintenance') }}"><i class="bi bi-receipt me-2"></i>Maintenance</a>
-                    <a class="nav-link text-light" href="{{ url_for('admin.announcements') }}"><i class="bi bi-megaphone me-2"></i>Announcements</a>
-                    <a class="nav-link text-light" href="{{ url_for('admin.bookings') }}"><i class="bi bi-calendar-check me-2"></i>Facility Bookings</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2-fill me-2"></i>Dashboard</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.residents') }}"><i class="bi bi-people-fill me-2"></i>Residents</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.complaints') }}"><i class="bi bi-exclamation-circle-fill me-2"></i>Complaints</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.visitors') }}"><i class="bi bi-person-badge-fill me-2"></i>Visitors</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.maintenance') }}"><i class="bi bi-receipt-cutoff me-2"></i>Maintenance</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.announcements') }}"><i class="bi bi-megaphone-fill me-2"></i>Announcements</a>
+                    <a class="nav-link text-light" href="{{ url_for('admin.bookings') }}"><i class="bi bi-calendar-check-fill me-2"></i>Facility Bookings</a>
                 {% else %}
-                    <a class="nav-link text-light" href="{{ url_for('resident.dashboard') }}"><i class="bi bi-house-door me-2"></i>My Dashboard</a>
-                    <a class="nav-link text-light" href="{{ url_for('resident.complaints') }}"><i class="bi bi-chat-square-text me-2"></i>My Complaints</a>
-                    <a class="nav-link text-light" href="{{ url_for('resident.visitors') }}"><i class="bi bi-person-plus me-2"></i>Register Visitor</a>
+                    <a class="nav-link text-light" href="{{ url_for('resident.dashboard') }}"><i class="bi bi-house-heart-fill me-2"></i>My Dashboard</a>
+                    <a class="nav-link text-light" href="{{ url_for('resident.complaints') }}"><i class="bi bi-chat-square-text-fill me-2"></i>My Complaints</a>
+                    <a class="nav-link text-light" href="{{ url_for('resident.visitors') }}"><i class="bi bi-person-plus-fill me-2"></i>Register Visitor</a>
                     <a class="nav-link text-light" href="{{ url_for('resident.maintenance') }}"><i class="bi bi-cash-stack me-2"></i>Maintenance Dues</a>
-                    <a class="nav-link text-light" href="{{ url_for('resident.announcements') }}"><i class="bi bi-megaphone me-2"></i>Announcements</a>
-                    <a class="nav-link text-light" href="{{ url_for('resident.bookings') }}"><i class="bi bi-calendar2-plus me-2"></i>Facility Bookings</a>
+                    <a class="nav-link text-light" href="{{ url_for('resident.announcements') }}"><i class="bi bi-megaphone-fill me-2"></i>Announcements</a>
+                    <a class="nav-link text-light" href="{{ url_for('resident.bookings') }}"><i class="bi bi-calendar2-plus-fill me-2"></i>Facility Bookings</a>
                 {% endif %}
             </nav>
             <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light mt-3">Switch Role / Sign Out</a>
@@ -120,24 +132,32 @@
     <!-- Main Content -->
     <div class="app-main">
         <header class="app-topbar d-flex align-items-center justify-content-between">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
                     <i class="bi bi-list"></i>
                 </button>
-                <h1 class="h5 mb-0 fw-semibold">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div>
+                    <h1 class="h5 mb-0 fw-bold">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <span class="badge rounded-pill {% if current_user.is_admin %}bg-primary{% else %}bg-success{% endif %}">
+                <span class="badge rounded-pill px-3 py-2 {% if current_user.is_admin %}bg-primary-subtle text-primary-emphasis border border-primary-subtle{% else %}bg-success-subtle text-success-emphasis border border-success-subtle{% endif %}">
+                    <i class="bi {% if current_user.is_admin %}bi-shield-check{% else %}bi-house-check{% endif %} me-1"></i>
                     {{ "Administrator" if current_user.is_admin else "Resident" }}
                 </span>
-                <div class="text-end d-none sm:block d-sm-block">
-                    <div class="fw-semibold small">{{ current_user.full_name }}</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">
-                        {% if current_user.resident_profile %}
-                            {{ current_user.resident_profile.block }} &bull; Unit {{ current_user.resident_profile.unit_number }}
-                        {% else %}
-                            Community Management Office
-                        {% endif %}
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar-circle" title="{{ current_user.full_name }}">
+                        {{ current_user.full_name[:2].upper() }}
+                    </div>
+                    <div class="text-start d-none d-sm-block">
+                        <div class="fw-semibold small lh-sm">{{ current_user.full_name }}</div>
+                        <div class="text-muted" style="font-size: 0.74rem;">
+                            {% if current_user.resident_profile %}
+                                {{ current_user.resident_profile.block }} &bull; Unit {{ current_user.resident_profile.unit_number }}
+                            {% else %}
+                                Community Management Office
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -147,7 +167,7 @@
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show {% if category in ('success', 'info') %}auto-dismiss{% endif %}" role="alert">
+                        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0 {% if category in ('success', 'info') %}auto-dismiss{% endif %}" role="alert">
                             {{ message }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -164,7 +184,7 @@
         {% if messages %}
             <div class="container mt-3">
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>

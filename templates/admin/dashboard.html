@@ -3,6 +3,22 @@
 {% block page_title %}Administrator Dashboard{% endblock %}
 
 {% block content %}
+<!-- Hero Welcome Banner -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-7">
+            <div class="small text-info fw-semibold mb-1"><i class="bi bi-shield-check me-1"></i>Community Command Center</div>
+            <h2 class="h4 fw-bold mb-1">Welcome back, {{ current_user.full_name.split('(')[0].strip() }}</h2>
+            <p class="small text-white-50 mb-0">Monitor community health, resolve resident requests, and track monthly maintenance from one unified workspace.</p>
+        </div>
+        <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a href="{{ url_for('admin.residents') }}" class="quick-pill-btn"><i class="bi bi-person-plus"></i> Residents</a>
+            <a href="{{ url_for('admin.announcements') }}" class="quick-pill-btn"><i class="bi bi-megaphone"></i> Publish Notice</a>
+            <a href="{{ url_for('admin.visitors', status='Pending') }}" class="quick-pill-btn"><i class="bi bi-person-check"></i> Gate Queue</a>
+        </div>
+    </div>
+</div>
+
 <!-- Summary Cards -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
@@ -11,8 +27,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Total Residents</div>
-                        <div class="fs-2 fw-bold">{{ total_residents }}</div>
-                        <div class="small text-primary">Manage directory &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ total_residents }}">{{ total_residents }}</div>
+                        <div class="small text-primary fw-medium">Manage directory <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-primary-subtle text-primary">
                         <i class="bi bi-people-fill"></i>
@@ -28,8 +44,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Open / Active Complaints</div>
-                        <div class="fs-2 fw-bold">{{ open_complaints }}</div>
-                        <div class="small text-warning-emphasis">Review tickets &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ open_complaints }}">{{ open_complaints }}</div>
+                        <div class="small text-warning-emphasis fw-medium">Review tickets <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-warning-subtle text-warning-emphasis">
                         <i class="bi bi-exclamation-triangle-fill"></i>
@@ -45,8 +61,8 @@
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold">Pending Visitor Approvals</div>
-                        <div class="fs-2 fw-bold">{{ pending_visitors }}</div>
-                        <div class="small text-info-emphasis">Review gate requests &rarr;</div>
+                        <div class="fs-2 fw-bold" data-countup="{{ pending_visitors }}">{{ pending_visitors }}</div>
+                        <div class="small text-info-emphasis fw-medium">Review gate requests <span class="stat-arrow">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-info-subtle text-info-emphasis">
                         <i class="bi bi-person-badge-fill"></i>
@@ -67,7 +83,7 @@
                             <span class="text-muted mx-1">/</span>
                             <span class="text-warning-emphasis">{{ pending_maintenance_count }} Pending</span>
                         </div>
-                        <div class="small text-muted">₹{{ "%.0f"|format(paid_amount) }} collected</div>
+                        <div class="small text-muted">₹{{ "%.0f"|format(paid_amount) }} collected <span class="stat-arrow text-success">&rarr;</span></div>
                     </div>
                     <div class="stat-icon bg-success-subtle text-success">
                         <i class="bi bi-receipt-cutoff"></i>
@@ -83,11 +99,14 @@
     <div class="col-lg-6">
         <div class="card h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Complaints by Status</h2>
+                <div>
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Complaints by Status</h2>
+                    <div class="small text-muted">Live breakdown of resident tickets</div>
+                </div>
                 <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-primary">View All</a>
             </div>
             <div class="card-body">
-                <canvas id="complaintsChart" height="220"></canvas>
+                <canvas id="complaintsChart" height="230"></canvas>
             </div>
         </div>
     </div>
@@ -95,11 +114,14 @@
     <div class="col-lg-6">
         <div class="card h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Maintenance Payment Status</h2>
+                <div>
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Maintenance Payment Status</h2>
+                    <div class="small text-muted">Paid vs. Pending billing records</div>
+                </div>
                 <a href="{{ url_for('admin.maintenance') }}" class="btn btn-sm btn-outline-success">Manage Dues</a>
             </div>
             <div class="card-body">
-                <canvas id="maintenanceChart" height="220"></canvas>
+                <canvas id="maintenanceChart" height="230"></canvas>
             </div>
         </div>
     </div>
@@ -110,8 +132,8 @@
     <div class="col-lg-6">
         <div class="card h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0">Recent Complaints</h2>
-                <a href="{{ url_for('admin.complaints') }}" class="small text-decoration-none">All Complaints</a>
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-warning"></i>Recent Complaints</h2>
+                <a href="{{ url_for('admin.complaints') }}" class="small text-decoration-none fw-semibold">All Complaints &rarr;</a>
             </div>
             <div class="card-body p-0">
                 {% if recent_complaints %}
@@ -120,7 +142,7 @@
                         <thead>
                             <tr>
                                 <th>Issue</th>
-                                <th>Resident</th>
+                                <th>Unit</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -131,7 +153,7 @@
                                     <div class="fw-semibold small">{{ item.title }}</div>
                                     <div class="text-muted" style="font-size: 0.75rem;">{{ item.category }} &bull; {{ item.priority }}</div>
                                 </td>
-                                <td class="small">{{ item.resident.resident_profile.unit_number if item.resident.resident_profile else item.resident.full_name }}</td>
+                                <td class="small fw-medium">{{ item.resident.resident_profile.unit_number if item.resident.resident_profile else item.resident.full_name }}</td>
                                 <td>
                                     <span class="status-badge status-{{ item.status.lower().replace(' ', '-') }}">{{ item.status }}</span>
                                 </td>
@@ -150,8 +172,10 @@
     <div class="col-lg-6">
         <div class="card h-100">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0">Recent Visitor Requests</h2>
-                <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ pending_bookings }} facility bookings pending</span>
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-badge me-2 text-info"></i>Recent Visitor Requests</h2>
+                <a href="{{ url_for('admin.bookings', status='Pending') }}" class="badge bg-secondary-subtle text-secondary-emphasis text-decoration-none">
+                    {{ pending_bookings }} facility bookings pending
+                </a>
             </div>
             <div class="card-body p-0">
                 {% if recent_visitors %}
@@ -160,7 +184,7 @@
                         <thead>
                             <tr>
                                 <th>Visitor</th>
-                                <th>Host Unit</th>
+                                <th>Unit</th>
                                 <th>Date</th>
                                 <th>Status</th>
                             </tr>
@@ -172,7 +196,7 @@
                                     <div class="fw-semibold small">{{ v.visitor_name }}</div>
                                     <div class="text-muted" style="font-size: 0.75rem;">{{ v.purpose }}</div>
                                 </td>
-                                <td class="small">{{ v.resident.resident_profile.unit_number if v.resident.resident_profile else v.resident.full_name }}</td>
+                                <td class="small fw-medium">{{ v.resident.resident_profile.unit_number if v.resident.resident_profile else v.resident.full_name }}</td>
                                 <td class="small">{{ v.visit_date.strftime('%d %b %Y') }}</td>
                                 <td>
                                     <span class="status-badge status-{{ v.status.lower() }}">{{ v.status }}</span>
@@ -208,16 +232,21 @@ document.addEventListener("DOMContentLoaded", function () {
                         {{ complaint_status_counts["In Progress"] }},
                         {{ complaint_status_counts["Resolved"] }}
                     ],
-                    backgroundColor: ["#f59e0b", "#3b82f6", "#10b981"],
-                    borderRadius: 6
+                    backgroundColor: ["rgba(245, 158, 11, 0.85)", "rgba(37, 99, 235, 0.85)", "rgba(16, 185, 129, 0.85)"],
+                    borderRadius: 10,
+                    barPercentage: 0.55
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { padding: 10, cornerRadius: 8 }
+                },
                 scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: "#f1f5f9" } }
                 }
             }
         });
@@ -231,15 +260,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 labels: ["Paid Records", "Pending Records"],
                 datasets: [{
                     data: [{{ paid_maintenance_count }}, {{ pending_maintenance_count }}],
-                    backgroundColor: ["#16a34a", "#f59e0b"],
-                    borderWidth: 1
+                    backgroundColor: ["#10b981", "#f59e0b"],
+                    borderWidth: 3,
+                    borderColor: "#ffffff",
+                    hoverOffset: 6
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                cutout: "66%",
                 plugins: {
-                    legend: { position: "bottom" }
+                    legend: { position: "bottom", labels: { usePointStyle: true, padding: 16 } },
+                    tooltip: { padding: 10, cornerRadius: 8 }
                 }
             }
         });
