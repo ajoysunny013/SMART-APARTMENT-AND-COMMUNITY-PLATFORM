@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Facility Bookings &bull; Smart Apartment{% endblock %}
+{% block page_title %}Facility Bookings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Request Booking Form -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-calendar2-plus-fill me-2 text-primary"></i>Request Facility Booking</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('resident.bookings') }}" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Select Facility *</label>
+                        <select name="facility_name" class="form-select" required>
+                            {% for f in facilities %}
+                                <option value="{{ f }}">{{ f }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Booking Date *</label>
+                        <input type="date" name="booking_date" class="form-control" min="{{ today_iso }}" value="{{ today_iso }}" required>
+                        <div class="invalid-feedback">Please select a valid future date.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Time Slot *</label>
+                        <select name="time_slot" class="form-select" required>
+                            {% for slot in time_slots %}
+                                <option value="{{ slot }}">{{ slot }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Purpose / Event *</label>
+                        <input type="text" name="purpose" class="form-control" placeholder="e.g. Evening badminton match" required>
+                        <div class="invalid-feedback">Please enter the purpose of your booking.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Request Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">My Booking Requests</h2>
+            <form method="get">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                    <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Facility</th>
+                                <th>Date &amp; Time</th>
+                                <th>Purpose &amp; Note</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                            <tr>
+                                <td class="fw-semibold">{{ b.facility_name }}</td>
+                                <td class="small">
+                                    <div>{{ b.booking_date.strftime('%d %b %Y') }}</div>
+                                    <div class="text-muted">{{ b.time_slot }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ b.purpose }}</div>
+                                    {% if b.admin_note %}
+                                        <div class="text-muted mt-1"><i class="bi bi-info-circle me-1"></i>{{ b.admin_note }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><span class="status-badge status-{{ b.status.lower() }}">{{ b.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-calendar2-x"></i>
+                    <p class="mb-0">No facility bookings found.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

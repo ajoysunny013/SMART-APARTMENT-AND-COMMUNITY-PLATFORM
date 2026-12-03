@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Visitor Management &bull; Smart Apartment{% endblock %}
+{% block page_title %}Visitor Management{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" style="width: 220px;" placeholder="Search visitor, resident, purpose...">
+            <select name="status" class="form-select form-select-sm" style="width: 150px;">
+                <option value="">All Statuses</option>
+                <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+            {% if search or status_filter %}
+                <a href="{{ url_for('admin.visitors') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if visitors %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Visitor</th>
+                        <th>Host Resident</th>
+                        <th>Visit Date</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                        <th>Review &amp; Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in visitors %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ v.visitor_name }}</div>
+                            <div class="small text-muted">{{ v.visitor_phone or 'No phone provided' }}</div>
+                        </td>
+                        <td class="small">
+                            <div class="fw-semibold">{{ v.resident.full_name }}</div>
+                            <div class="text-muted">Unit {{ v.resident.resident_profile.unit_number if v.resident.resident_profile else '-' }}</div>
+                        </td>
+                        <td class="small">{{ v.visit_date.strftime('%d %b %Y') }}</td>
+                        <td class="small">
+                            <div>{{ v.purpose }}</div>
+                            {% if v.admin_note %}
+                                <div class="text-muted mt-1"><i class="bi bi-chat-left-text me-1"></i>{{ v.admin_note }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ v.status.lower() }}">{{ v.status }}</span>
+                        </td>
+                        <td style="min-width: 290px;">
+                            <form method="post" action="{{ url_for('admin.decide_visitor', visitor_id=v.id) }}" class="d-flex gap-1 align-items-center">
+                                <input type="text" name="admin_note" class="form-control form-control-sm" value="{{ v.admin_note or '' }}" placeholder="Optional note...">
+                                <button type="submit" name="decision" value="Approved" class="btn btn-sm btn-success" title="Approve">Approve</button>
+                                <button type="submit" name="decision" value="Rejected" class="btn btn-sm btn-outline-danger" title="Reject">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-person-badge"></i>
+            <p class="mb-0">No visitor registrations match your filter.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

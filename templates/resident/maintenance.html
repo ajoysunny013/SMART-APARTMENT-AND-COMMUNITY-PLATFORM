@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Dues &bull; Smart Apartment{% endblock %}
+{% block page_title %}Monthly Maintenance Charges{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Pending Dues</div>
+                    <div class="fs-3 fw-bold text-warning-emphasis">₹{{ "%.2f"|format(total_pending) }}</div>
+                </div>
+                <div class="stat-icon bg-warning-subtle text-warning-emphasis">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Total Paid (Recorded)</div>
+                    <div class="fs-3 fw-bold text-success">₹{{ "%.2f"|format(total_paid) }}</div>
+                </div>
+                <div class="stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="small text-muted">
+        <i class="bi bi-info-circle me-1"></i>Payment statuses are updated by the Community Administrator upon offline verification.
+    </div>
+    <form method="get">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Paid" {% if status_filter == 'Paid' %}selected{% endif %}>Paid</option>
+        </select>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Billing Month</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td class="fw-semibold">{{ r.billing_month }}</td>
+                        <td class="small text-muted">{{ r.notes or 'Monthly maintenance assessment' }}</td>
+                        <td class="fw-semibold">₹{{ "%.2f"|format(r.amount) }}</td>
+                        <td class="small">
+                            <div>{{ r.due_date.strftime('%d %b %Y') }}</div>
+                            {% if r.paid_at %}
+                                <div class="text-success" style="font-size: 0.75rem;">Paid {{ r.paid_at.strftime('%d %b %Y') }}</div>
+                            {% endif %}
+                        </td>
+                        <td><span class="status-badge status-{{ r.status.lower() }}">{{ r.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-cash-stack"></i>
+            <p class="mb-0">No maintenance records found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

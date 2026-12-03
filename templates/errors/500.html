@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Server Error &bull; Smart Apartment{% endblock %}
+{% block guest_content %}
+<div class="container py-5 text-center">
+    <h1 class="display-4 fw-bold text-danger">500</h1>
+    <p class="lead text-muted mb-4">An unexpected error occurred. Please try again.</p>
+    <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="py-5 text-center">
+    <h1 class="display-4 fw-bold text-danger">500</h1>
+    <p class="lead text-muted mb-4">An unexpected error occurred. Please try again.</p>
+    <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %}

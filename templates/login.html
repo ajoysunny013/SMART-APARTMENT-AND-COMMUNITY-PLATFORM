@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Sign In &bull; Smart Apartment &amp; Community Platform{% endblock %}
+
+{% block guest_content %}
+<div class="container-fluid min-vh-100 d-flex align-items-stretch p-0">
+    <div class="row g-0 w-100">
+        <!-- Left Presentation Panel -->
+        <div class="col-lg-6 login-hero p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill mb-4">
+                    <i class="bi bi-stars text-warning"></i>
+                    <span class="small fw-semibold">Interactive Project Demo &bull; Sample Data</span>
+                </div>
+                <h1 class="display-6 fw-bold mb-3">Smart Apartment &amp; Community Platform</h1>
+                <p class="lead text-white-50 mb-4">
+                    A unified web portal for apartment residents and community administrators to manage complaints, visitor pre-registrations, monthly maintenance tracking, announcements, and shared facility bookings.
+                </p>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 h-100">
+                            <i class="bi bi-shield-check fs-4 text-info mb-2 d-block"></i>
+                            <h2 class="h6 fw-semibold">Administrator Portal</h2>
+                            <p class="small text-white-50 mb-0">Track metrics with Chart.js, manage residents, resolve complaints, approve visitors &amp; bookings, and update dues.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 h-100">
+                            <i class="bi bi-house-heart fs-4 text-warning mb-2 d-block"></i>
+                            <h2 class="h6 fw-semibold">Resident Portal</h2>
+                            <p class="small text-white-50 mb-0">View unit profile, submit complaints, register visitors, check maintenance status, read notices, and book amenities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-top border-white border-opacity-25 small text-white-50">
+                <div><i class="bi bi-database me-1"></i> Active Database: <strong class="text-white">{{ db_engine_label }}</strong></div>
+                <div>All names, units, and records shown in this demo are fictional sample data.</div>
+            </div>
+        </div>
+
+        <!-- Right Role Selector & Login Panel -->
+        <div class="col-lg-6 bg-light d-flex align-items-center justify-content-center p-4 p-lg-5">
+            <div class="w-100" style="max-width: 500px;">
+                <div class="demo-banner p-3 mb-4">
+                    <div class="fw-semibold mb-1"><i class="bi bi-lightning-charge-fill me-1"></i> Quick Demo Role Selector</div>
+                    <p class="small mb-3">Jump straight into either experience without creating an account:</p>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <form method="post" action="{{ url_for('auth.demo_login') }}">
+                                <input type="hidden" name="role" value="admin">
+                                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                                    <i class="bi bi-person-gear me-1"></i> Enter as Admin
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-sm-6">
+                            <form method="post" action="{{ url_for('auth.demo_login') }}">
+                                <input type="hidden" name="role" value="resident">
+                                <button type="submit" class="btn btn-success w-100 fw-semibold">
+                                    <i class="bi bi-person-check me-1"></i> Enter as Resident
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    {% if sample_residents %}
+                    <form method="post" action="{{ url_for('auth.demo_login') }}" class="mt-3 pt-2 border-top border-primary border-opacity-25">
+                        <label class="form-label small fw-semibold mb-1">Or pick a specific sample resident:</label>
+                        <div class="input-group input-group-sm">
+                            <select name="username" class="form-select">
+                                {% for res in sample_residents %}
+                                    <option value="{{ res.username }}">
+                                        {{ res.full_name }} ({{ res.resident_profile.unit_number if res.resident_profile else 'Resident' }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary">Switch In</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-1">Sign In with Demo Credentials</h2>
+                        <p class="text-muted small mb-3">Optional standard login form for testing role authentication.</p>
+
+                        <form method="post" action="{{ url_for('auth.login') }}" class="needs-validation" novalidate>
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="e.g. admin.demo or resident.aarav" required>
+                                <div class="invalid-feedback">Please enter a demo username.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Enter demo password" required>
+                                <div class="invalid-feedback">Please enter the demo password.</div>
+                            </div>
+                            <button type="submit" class="btn btn-dark w-100">Sign In</button>
+                        </form>
+
+                        <hr class="my-3">
+                        <div class="small text-muted">
+                            <div class="fw-semibold text-dark mb-1">Sample Demo Accounts:</div>
+                            <div><code>admin.demo</code> / <code>admin123</code> (Administrator)</div>
+                            <div><code>resident.aarav</code> / <code>resident123</code> (Resident &bull; Unit A-302)</div>
+                            <div><code>resident.priya</code> / <code>resident123</code> (Resident &bull; Unit A-104)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

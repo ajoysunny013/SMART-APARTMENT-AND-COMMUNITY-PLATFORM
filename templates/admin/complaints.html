@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Complaint Management &bull; Smart Apartment{% endblock %}
+{% block page_title %}Complaint Management{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" style="width: 220px;" placeholder="Search title, resident...">
+            <select name="status" class="form-select form-select-sm" style="width: 150px;">
+                <option value="">All Statuses</option>
+                <option value="Open" {% if status_filter == 'Open' %}selected{% endif %}>Open</option>
+                <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <select name="category" class="form-select form-select-sm" style="width: 160px;">
+                <option value="">All Categories</option>
+                {% for cat in ['Plumbing', 'Electrical', 'Parking', 'Housekeeping', 'Security', 'Other'] %}
+                    <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Apply Filter</button>
+            {% if search or status_filter or category_filter %}
+                <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if complaints %}
+<div class="row g-3">
+    {% for item in complaints %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h2 class="h6 fw-bold mb-1">#{{ item.id }} &bull; {{ item.title }}</h2>
+                        <div class="small text-muted">
+                            Submitted by <strong>{{ item.resident.full_name }}</strong>
+                            {% if item.resident.resident_profile %}(Unit {{ item.resident.resident_profile.unit_number }}){% endif %}
+                            &bull; {{ item.category }} &bull; Priority: <strong>{{ item.priority }}</strong>
+                            &bull; {{ item.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                        </div>
+                    </div>
+                    <span class="status-badge status-{{ item.status.lower().replace(' ', '-') }}">{{ item.status }}</span>
+                </div>
+
+                <p class="mb-3 small">{{ item.description }}</p>
+
+                <form method="post" action="{{ url_for('admin.update_complaint', complaint_id=item.id) }}" class="bg-light p-3 rounded-3 border">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Update Status</label>
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="Open" {% if item.status == 'Open' %}selected{% endif %}>Open</option>
+                                <option value="In Progress" {% if item.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if item.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold mb-1">Administrator Response</label>
+                            <input type="text" name="admin_response" class="form-control form-control-sm" value="{{ item.admin_response or '' }}" placeholder="Write a response or action taken for the resident...">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Save Update</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="bi bi-check2-circle"></i>
+        <p class="mb-0">No complaints found for the selected filters.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

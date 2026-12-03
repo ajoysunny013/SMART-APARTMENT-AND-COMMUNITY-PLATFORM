@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Tracking &bull; Smart Apartment{% endblock %}
+{% block page_title %}Maintenance Tracking{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" style="width: 200px;" placeholder="Search resident or month...">
+        <select name="month" class="form-select form-select-sm" style="width: 170px;">
+            <option value="">All Billing Months</option>
+            {% for m in months %}
+                <option value="{{ m }}" {% if month_filter == m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 140px;">
+            <option value="">All Statuses</option>
+            <option value="Paid" {% if status_filter == 'Paid' %}selected{% endif %}>Paid</option>
+            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        {% if search or month_filter or status_filter %}
+            <a href="{{ url_for('admin.maintenance') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        {% endif %}
+    </form>
+
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMaintenanceModal">
+        <i class="bi bi-plus-circle me-1"></i> Add Monthly Charge
+    </button>
+</div>
+
+<div class="alert alert-light border small mb-3">
+    <i class="bi bi-info-circle me-1 text-primary"></i>
+    <strong>Demo Scope Note:</strong> Maintenance tracking records monthly charges and payment status updates manually. Online payment processing is intentionally excluded.
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Resident &amp; Unit</th>
+                        <th>Billing Month</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ r.resident.full_name }}</div>
+                            <div class="small text-muted">Unit {{ r.resident.resident_profile.unit_number if r.resident.resident_profile else '-' }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold small">{{ r.billing_month }}</div>
+                            {% if r.notes %}<div class="small text-muted">{{ r.notes }}</div>{% endif %}
+                        </td>
+                        <td class="fw-semibold">₹{{ "%.2f"|format(r.amount) }}</td>
+                        <td class="small">
+                            <div>{{ r.due_date.strftime('%d %b %Y') }}</div>
+                            {% if r.paid_at %}
+                                <div class="text-success" style="font-size: 0.75rem;">Paid {{ r.paid_at.strftime('%d %b %Y') }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ r.status.lower() }}">{{ r.status }}</span>
+                        </td>
+                        <td class="text-end">
+                            <form method="post" action="{{ url_for('admin.toggle_maintenance', record_id=r.id) }}" class="d-inline">
+                                {% if r.status == 'Pending' %}
+                                    <input type="hidden" name="status" value="Paid">
+                                    <button type="submit" class="btn btn-sm btn-success">Mark as Paid</button>
+                                {% else %}
+                                    <input type="hidden" name="status" value="Pending">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Mark as Pending</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <p class="mb-0">No maintenance records match your filter.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Maintenance Charge Modal -->
+<div class="modal fade" id="addMaintenanceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{{ url_for('admin.add_maintenance') }}" class="needs-validation" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Monthly Maintenance Charge</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Resident *</label>
+                        <select name="resident_id" class="form-select" required>
+                            <option value="">Select resident...</option>
+                            {% for res in residents %}
+                                <option value="{{ res.id }}">
+                                    {{ res.full_name }} ({{ res.resident_profile.unit_number if res.resident_profile else 'Resident' }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Billing Month *</label>
+                        <input type="text" name="billing_month" class="form-control" placeholder="e.g. January 2027" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Amount (₹) *</label>
+                            <input type="number" step="0.01" min="1" name="amount" class="form-control" value="3200" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Due Date *</label>
+                            <input type="date" name="due_date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Notes</label>
+                        <input type="text" name="notes" class="form-control" placeholder="e.g. Monthly HOA and water charges">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Charge</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

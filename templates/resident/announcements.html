@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Community Announcements &bull; Smart Apartment{% endblock %}
+{% block page_title %}Community Announcements{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted small mb-0">Official notices and upcoming events from your apartment management office.</p>
+    <form method="get">
+        <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for c in ['General', 'Maintenance', 'Event', 'Safety'] %}
+                <option value="{{ c }}" {% if category_filter == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+{% if announcements %}
+<div class="row g-3">
+    {% for ann in announcements %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ ann.category }}</span>
+                    {% if ann.priority == 'Important' %}
+                        <span class="badge bg-danger-subtle text-danger-emphasis">Important</span>
+                    {% endif %}
+                </div>
+                <h2 class="h6 fw-bold">{{ ann.title }}</h2>
+                <p class="small text-muted mb-3">{{ ann.content }}</p>
+                <div class="small text-muted border-top pt-2">
+                    <i class="bi bi-calendar3 me-1"></i>Posted on {{ ann.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="bi bi-megaphone"></i>
+        <p class="mb-0">No announcements in this category.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

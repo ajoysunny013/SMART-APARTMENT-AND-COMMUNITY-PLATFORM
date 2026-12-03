@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Register Visitor &bull; Smart Apartment{% endblock %}
+{% block page_title %}Visitor Pre-Registration{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Register Visitor Form -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-plus-fill me-2 text-primary"></i>Register Expected Visitor</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('resident.visitors') }}" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Visitor Name *</label>
+                        <input type="text" name="visitor_name" class="form-control" placeholder="e.g. Rahul Verma" required>
+                        <div class="invalid-feedback">Please enter the visitor's name.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Visitor Phone (Optional)</label>
+                        <input type="text" name="visitor_phone" class="form-control" placeholder="e.g. 555-0299">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Visit Date *</label>
+                        <input type="date" name="visit_date" class="form-control" min="{{ today_iso }}" value="{{ today_iso }}" required>
+                        <div class="invalid-feedback">Please choose a visit date.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Purpose of Visit *</label>
+                        <input type="text" name="purpose" class="form-control" placeholder="e.g. Family visit / Appliance repair" required>
+                        <div class="invalid-feedback">Please specify the purpose of visit.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Visitor Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visitor History -->
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">My Registered Visitors</h2>
+            <form method="get">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                    <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                {% if visitors %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Visitor</th>
+                                <th>Visit Date</th>
+                                <th>Purpose &amp; Admin Note</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in visitors %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ v.visitor_name }}</div>
+                                    <div class="small text-muted">{{ v.visitor_phone or 'No phone' }}</div>
+                                </td>
+                                <td class="small">{{ v.visit_date.strftime('%d %b %Y') }}</td>
+                                <td class="small">
+                                    <div>{{ v.purpose }}</div>
+                                    {% if v.admin_note %}
+                                        <div class="text-muted mt-1"><i class="bi bi-info-circle me-1"></i>{{ v.admin_note }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><span class="status-badge status-{{ v.status.lower() }}">{{ v.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-person-badge"></i>
+                    <p class="mb-0">No visitors registered yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

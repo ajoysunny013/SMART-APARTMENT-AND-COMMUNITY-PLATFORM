@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}My Complaints &bull; Smart Apartment{% endblock %}
+{% block page_title %}My Complaints{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Submit Complaint Form -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-plus-circle-fill me-2 text-primary"></i>Submit a Complaint</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('resident.complaints') }}" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Issue Title *</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Bathroom tap leaking" required>
+                        <div class="invalid-feedback">Please enter a brief title.</div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Category</label>
+                            <select name="category" class="form-select">
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="Electrical">Electrical</option>
+                                <option value="Parking">Parking</option>
+                                <option value="Housekeeping">Housekeeping</option>
+                                <option value="Security">Security</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <textarea name="description" rows="4" class="form-control" placeholder="Describe the issue and exact location..." required></textarea>
+                        <div class="invalid-feedback">Please describe your complaint.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Complaint</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaints List -->
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">Submitted Tickets</h2>
+            <form method="get" class="d-flex gap-2">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="Open" {% if status_filter == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </form>
+        </div>
+
+        {% if complaints %}
+            <div class="d-flex flex-column gap-3">
+                {% for c in complaints %}
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <h3 class="h6 fw-bold mb-1">#{{ c.id }} &bull; {{ c.title }}</h3>
+                                <div class="small text-muted">{{ c.category }} &bull; Priority: {{ c.priority }} &bull; {{ c.created_at.strftime('%d %b %Y') }}</div>
+                            </div>
+                            <span class="status-badge status-{{ c.status.lower().replace(' ', '-') }}">{{ c.status }}</span>
+                        </div>
+                        <p class="small mb-2">{{ c.description }}</p>
+                        {% if c.admin_response %}
+                            <div class="bg-light border rounded-3 p-2 small">
+                                <strong class="text-primary"><i class="bi bi-reply-fill me-1"></i>Administrator Response:</strong>
+                                {{ c.admin_response }}
+                            </div>
+                        {% else %}
+                            <div class="small text-muted fst-italic">Awaiting administrator response.</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="empty-state">
+                    <i class="bi bi-chat-square-text"></i>
+                    <p class="mb-0">No complaints found. Use the form on the left to submit one.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
